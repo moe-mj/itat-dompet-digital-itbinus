@@ -8,3 +8,10 @@ public class UserResponse
     public string Role { set; get; } = string.Empty;
     public DateTime CreatedAt { set; get; }
 }
+
+public class UserLookupResponse
+{
+    public Guid IdUser { set; get; }
+    public string Name { set; get; } = string.Empty;
+    public string Email { set; get; } = string.Empty;
+}

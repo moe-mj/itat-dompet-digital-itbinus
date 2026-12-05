@@ -102,6 +102,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                     $"\"Direction\" IN ('{LedgerDirection.Debit}', '{LedgerDirection.Credit}')"
                 );
             });
+            entity
+                .HasOne(x => x.Transaction)
+                .WithMany(x => x.LedgerEntries)
+                .HasForeignKey(x => x.IdTransaction);
+            entity
+                .HasOne(x => x.Wallet)
+                .WithMany(x => x.LedgerEntries)
+                .HasForeignKey(x => x.IdWallet);
         });
 
         // Financial records must never disappear because a parent row was deleted

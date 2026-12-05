@@ -14,6 +14,7 @@ string jwtKey =
     builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Has not been set");
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
@@ -43,6 +44,12 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<IdempotencyService>();
+builder.Services.AddScoped<TransferService>();
+builder.Services.AddScoped<TopupService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

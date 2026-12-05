@@ -88,17 +88,11 @@ namespace backend.Migrations
                     b.Property<Guid>("IdWallet")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TransactionIdTransaction")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("WalletIdWallet")
-                        .HasColumnType("uuid");
-
                     b.HasKey("IdLedgerEntry");
 
-                    b.HasIndex("TransactionIdTransaction");
+                    b.HasIndex("IdTransaction");
 
-                    b.HasIndex("WalletIdWallet");
+                    b.HasIndex("IdWallet");
 
                     b.ToTable("LedgerEntry", t =>
                         {
@@ -252,13 +246,13 @@ namespace backend.Migrations
                 {
                     b.HasOne("Backend.Entities.Transaction", "Transaction")
                         .WithMany("LedgerEntries")
-                        .HasForeignKey("TransactionIdTransaction")
+                        .HasForeignKey("IdTransaction")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Backend.Entities.Wallet", "Wallet")
                         .WithMany("LedgerEntries")
-                        .HasForeignKey("WalletIdWallet")
+                        .HasForeignKey("IdWallet")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
