@@ -1,75 +1,122 @@
-# React + TypeScript + Vite
+# BiPay Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend dompet digital kampus untuk mahasiswa, kantin, dan admin.
 
-Currently, two official plugins are available:
+Built with React, TypeScript, Vite, dan Tailwind CSS v4.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur
 
-## React Compiler
+- Login demo dan login melalui backend
+- Ringkasan saldo dan arus kas berdasarkan tanggal
+- Transfer saldo ke mahasiswa atau kantin
+- Top up saldo oleh admin
+- Riwayat transaksi dengan pencarian dan filter
+- Ekspor riwayat ke CSV
+- Manajemen akun mahasiswa dan kantin untuk admin
+- Loading, empty, error, dan confirmation state
+- Responsive layout untuk desktop, tablet, dan mobile
+- Keyboard navigation dan focus state
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Persyaratan
 
-## Expanding the ESLint configuration
+- Node.js 20.19+ atau 22.12+
+- npm
+- Backend BiPay untuk API mode
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Instalasi
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Buka `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Mode demo
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Mode demo tidak membutuhkan backend. Data simulasi tersimpan di `localStorage` browser.
 
+```env
+VITE_DEMO_MODE=true
+VITE_API_BASE_URL=https://localhost:7216
 ```
+
+## Mode API
+
+```env
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=https://localhost:7216
+```
+
+Jalankan backend:
+
+```powershell
+cd backend
+dotnet run --launch-profile https
+```
+
+Lalu jalankan frontend dari folder `frontend`:
+
+```powershell
+npm run dev
+```
+
+Credential development diberikan oleh tim backend. Jangan menyimpan credential production di README atau file frontend.
+
+Jika HTTPS lokal ditolak browser, buka `https://localhost:7216/swagger` lalu izinkan development certificate.
+
+## Environment
+
+| Variable | Fungsi |
+| --- | --- |
+| `VITE_DEMO_MODE` | `true` memakai data lokal, `false` memakai backend |
+| `VITE_API_BASE_URL` | Base URL API tanpa trailing slash |
+
+Semua variable `VITE_*` masuk ke bundle browser. Jangan menyimpan API secret, password server, token, atau JWT signing key di dalamnya.
+
+## Struktur sumber
+
+```text
+src/
+├── components/   Komponen bersama dan dialog
+├── data/         Data serta simulasi demo
+├── lib/          API adapter dan helper domain
+├── pages/        Login, overview, activity, users
+├── styles/       Style komponen
+├── types/        Type lintas fitur
+├── App.tsx       State dan komposisi aplikasi
+└── main.tsx      Entry point React
+```
+
+Request backend dikelola di `src/lib/walletApi.ts`. Komponen tidak memanggil `fetch` langsung.
+
+## Endpoint API
+
+- `POST /auth/login`
+- `GET /wallet/me`
+- `GET /transaction/me`
+- `GET /admin/transactions`
+- `GET /admin/users`
+- `GET /user/lookup?email=...`
+- `POST /transfers`
+- `POST /admin/topups`
+
+Endpoint terlindungi memakai header `Authorization: Bearer <token>`. Request pembayaran memakai `Idempotency-Key`.
+
+Backend harus mengizinkan origin `http://localhost:5173` melalui CORS.
+
+## Pemeriksaan
+
+```powershell
+npm run lint
+npm run build
+npm run preview
+```
+
+## Keamanan
+
+- Otorisasi wajib ditegakkan backend.
+- Jangan commit `.env.local`, password, token, atau secret.
+- Token API disimpan sementara di `sessionStorage`.
