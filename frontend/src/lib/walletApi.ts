@@ -83,9 +83,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseUser(value: unknown): WalletUser {
+  if (!isRecord(value)) {
+    throw new Error(
+      "Respons akun dari server tidak sesuai format yang diharapkan.",
+    );
+  }
+  const id = typeof value.id === "string" ? value.id : value.idUser;
   if (
-    !isRecord(value) ||
-    typeof value.id !== "string" ||
+    typeof id !== "string" ||
     typeof value.email !== "string" ||
     typeof value.role !== "string"
   ) {
@@ -103,7 +108,7 @@ function parseUser(value: unknown): WalletUser {
     throw new Error(
       "Respons akun dari server tidak menyertakan nama pengguna.",
     );
-  return { id: value.id, name, email: value.email, role: value.role };
+  return { id, name, email: value.email, role: value.role };
 }
 
 function parseTransactions(value: unknown): ApiTransaction[] {
@@ -244,13 +249,19 @@ export async function adminTransactions(): Promise<ApiTransaction[]> {
 
 export async function lookupUser(
   email: string,
-): Promise<{ name: string; email: string }> {
+): Promise<{ id: string; name: string; email: string }> {
   const body = await request<unknown>(
     `/user/lookup?email=${encodeURIComponent(email)}`,
   );
   if (!isRecord(body) || typeof body.email !== "string") {
     throw new Error(
       "Respons pencarian pengguna dari server tidak sesuai format yang diharapkan.",
+    );
+  }
+  const id = typeof body.id === "string" ? body.id : body.idUser;
+  if (typeof id !== "string") {
+    throw new Error(
+      "Respons pencarian pengguna dari server tidak menyertakan ID pengguna.",
     );
   }
   const name =
@@ -260,11 +271,11 @@ export async function lookupUser(
         ? body.fullName
         : "";
   if (!name) throw new Error("Server tidak mengembalikan nama penerima.");
-  return { name, email: body.email };
+  return { id, name, email: body.email };
 }
 
 export async function sendTransfer(
-  email: string,
+  recipientUserId: string,
   amount: number,
   note: string,
   key: string,
@@ -273,13 +284,13 @@ export async function sendTransfer(
     request<unknown>("/transfers", {
       method: "POST",
       headers: { "Idempotency-Key": key },
-      body: JSON.stringify({ recipientEmail: email, amount, note }),
+      body: JSON.stringify({ idToUser: recipientUserId, amount, note }),
     }),
   );
 }
 
 export async function topUp(
-  email: string,
+  userId: string,
   amount: number,
   note: string,
   key: string,
@@ -288,7 +299,7 @@ export async function topUp(
     request<unknown>("/admin/topups", {
       method: "POST",
       headers: { "Idempotency-Key": key },
-      body: JSON.stringify({ userEmail: email, amount, note }),
+      body: JSON.stringify({ idUser: userId, amount, note }),
     }),
   );
 }

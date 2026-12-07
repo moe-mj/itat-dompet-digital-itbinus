@@ -22,6 +22,7 @@ export type Transaction = {
 };
 
 export type PendingPayment = {
+  userId: string;
   email: string;
   name: string;
   amount: number;
