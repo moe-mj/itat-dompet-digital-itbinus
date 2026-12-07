@@ -85,7 +85,7 @@ export function PaymentDialog({
     }
     setLookupBusy(true);
     try {
-      let recipient: { name: string; email: string };
+      let recipient: { id: string; name: string; email: string };
       if (DEMO_MODE) {
         const account = DEMO_USERS.find(
           (item) => item.email.toLowerCase() === email.trim().toLowerCase(),
@@ -95,7 +95,11 @@ export function PaymentDialog({
             "Akun tidak ditemukan. Periksa kembali email penerima.",
             404,
           );
-        recipient = { name: account.name, email: account.email };
+        recipient = {
+          id: account.id,
+          name: account.name,
+          email: account.email,
+        };
       } else if (kind === "topup") {
         const account = (await adminUsers()).find(
           (item) => item.email.toLowerCase() === email.trim().toLowerCase(),
@@ -105,11 +109,21 @@ export function PaymentDialog({
             "Akun tidak ditemukan. Periksa kembali email pengguna.",
             404,
           );
-        recipient = { name: account.name, email: account.email };
+        recipient = {
+          id: account.id,
+          name: account.name,
+          email: account.email,
+        };
       } else {
         recipient = await lookupUser(email.trim());
       }
-      onPrepare({ ...recipient, amount: value, note: note.trim() });
+      onPrepare({
+        userId: recipient.id,
+        name: recipient.name,
+        email: recipient.email,
+        amount: value,
+        note: note.trim(),
+      });
     } catch (cause) {
       setLocalError(errorMessage(cause));
     } finally {

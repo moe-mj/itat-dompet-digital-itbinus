@@ -267,11 +267,11 @@ function App() {
         setBalance(snapshot.balance);
         setTransactions(snapshot.transactions);
       } else if (modal === "topup") {
-        await topUp(pending.email, pending.amount, pending.note, pending.key);
+        await topUp(pending.userId, pending.amount, pending.note, pending.key);
         setTransactions(await adminTransactions());
       } else {
         await sendTransfer(
-          pending.email,
+          pending.userId,
           pending.amount,
           pending.note,
           pending.key,
