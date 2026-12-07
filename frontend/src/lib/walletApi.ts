@@ -32,7 +32,7 @@ export class ApiError extends Error {
 }
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "https://localhost:7216"
+  import.meta.env.VITE_API_BASE_URL || "https://localhost:7216/api/v1"
 ).replace(/\/+$/, "");
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -117,24 +117,58 @@ function parseTransactions(value: unknown): ApiTransaction[] {
       "Respons riwayat transaksi dari server tidak sesuai format yang diharapkan.",
     );
   return list.map((item) => {
+    if (!isRecord(item)) {
+      throw new Error("Salah satu data transaksi dari server tidak lengkap.");
+    }
+
+    const id =
+      typeof item.id === "string" ? item.id : item.idTransaction;
     if (
-      !isRecord(item) ||
-      typeof item.id !== "string" ||
+      typeof id !== "string" ||
       typeof item.amount !== "number" ||
+      !Number.isFinite(item.amount) ||
       typeof item.createdAt !== "string"
     ) {
       throw new Error("Salah satu data transaksi dari server tidak lengkap.");
     }
-    const kind = item.kind;
-    const status = item.status;
-    if (kind !== "transfer_in" && kind !== "transfer_out" && kind !== "topup") {
+
+    const rawKind =
+      typeof item.kind === "string" ? item.kind.toLowerCase() :
+      typeof item.type === "string" ? item.type.toLowerCase() :
+      "";
+    let kind: ApiTransaction["kind"];
+    if (rawKind === "topup") {
+      kind = "topup";
+    } else if (rawKind === "transfer_in" || rawKind === "transfer_out") {
+      kind = rawKind;
+    } else if (rawKind === "transfer") {
+      const direction =
+        typeof item.direction === "string" ? item.direction.toLowerCase() : "";
+      if (direction === "credit") kind = "transfer_in";
+      else if (direction === "debit") kind = "transfer_out";
+      else if (typeof item.toName === "string") kind = "transfer_out";
+      else {
+        throw new Error("Jenis transaksi dari server tidak dikenali.");
+      }
+    } else {
       throw new Error("Jenis transaksi dari server tidak dikenali.");
     }
-    if (status !== "completed" && status !== "pending" && status !== "failed") {
+
+    const rawStatus =
+      typeof item.status === "string" ? item.status.toLowerCase() : "";
+    let status: ApiTransaction["status"];
+    if (rawStatus === "completed" || rawStatus === "success") {
+      status = "completed";
+    } else if (rawStatus === "pending" || rawStatus === "processing") {
+      status = "pending";
+    } else if (rawStatus === "failed") {
+      status = "failed";
+    } else {
       throw new Error("Status transaksi dari server tidak dikenali.");
     }
+
     return {
-      id: item.id,
+      id,
       kind,
       amount: item.amount,
       name:
@@ -142,8 +176,19 @@ function parseTransactions(value: unknown): ApiTransaction[] {
           ? item.name
           : typeof item.counterpartyName === "string"
             ? item.counterpartyName
+            : typeof item.toName === "string"
+              ? item.toName
+              : typeof item.fromName === "string"
+                ? item.fromName
             : "Transaksi",
-      email: typeof item.email === "string" ? item.email : "",
+      email:
+        typeof item.email === "string"
+          ? item.email
+          : typeof item.toEmail === "string"
+            ? item.toEmail
+            : typeof item.fromEmail === "string"
+              ? item.fromEmail
+              : "",
       note: typeof item.note === "string" ? item.note : undefined,
       status,
       createdAt: item.createdAt,
@@ -164,7 +209,15 @@ export async function login(
       "Respons login dari server tidak menyertakan access token.",
     );
   }
-  return { token: body.token, user: parseUser(body.user) };
+  const user = isRecord(body.user)
+    ? body.user
+    : {
+        id: body.userId,
+        name: body.name,
+        email: body.email,
+        role: body.role,
+      };
+  return { token: body.token, user: parseUser(user) };
 }
 
 export async function getWallet(): Promise<{ balance: number }> {

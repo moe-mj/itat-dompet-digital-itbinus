@@ -40,14 +40,14 @@ Mode demo tidak membutuhkan backend. Data simulasi tersimpan di `localStorage` b
 
 ```env
 VITE_DEMO_MODE=true
-VITE_API_BASE_URL=https://localhost:7216
+VITE_API_BASE_URL=https://localhost:7216/api/v1
 ```
 
 ## Mode API
 
 ```env
 VITE_DEMO_MODE=false
-VITE_API_BASE_URL=https://localhost:7216
+VITE_API_BASE_URL=https://localhost:7216/api/v1
 ```
 
 Jalankan backend:
@@ -66,6 +66,7 @@ npm run dev
 Credential development diberikan oleh tim backend. Jangan menyimpan credential production di README atau file frontend.
 
 Jika HTTPS lokal ditolak browser, buka `https://localhost:7216/swagger` lalu izinkan development certificate.
+Pastikan backend sudah berjalan dan konfigurasi koneksi database serta JWT development sudah tersedia.
 
 ## Environment
 
@@ -105,7 +106,7 @@ Request backend dikelola di `src/lib/walletApi.ts`. Komponen tidak memanggil `fe
 
 Endpoint terlindungi memakai header `Authorization: Bearer <token>`. Request pembayaran memakai `Idempotency-Key`.
 
-Backend harus mengizinkan origin `http://localhost:5173` melalui CORS.
+Backend mengizinkan origin development `http://localhost:5173` melalui CORS.
 
 ## Pemeriksaan
 
