@@ -55,7 +55,6 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<AdminService>();
-builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IdempotencyService>();
@@ -107,7 +106,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 
     using var scope = app.Services.CreateScope();
-    await DbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    // Terapkan migration otomatis, lalu isi seed data (1 admin, 2 pengguna, contoh transaksi)
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db);
 }
 
 app.UseHttpsRedirection();
@@ -119,3 +122,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Dipakai oleh WebApplicationFactory<Program> di project test
+public partial class Program;

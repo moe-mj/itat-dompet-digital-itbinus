@@ -291,6 +291,15 @@ function App() {
           : "Transfer berhasil dikirim.",
       );
     } catch (cause) {
+      // Server sudah memberi jawaban final (mis. 422 saldo kurang, 500 rollback):
+      // key lama berstatus FAILED, jadi percobaan berikutnya harus memakai key baru.
+      // Koneksi putus (bukan ApiError) atau 409 tetap memakai key yang sama
+      // supaya pembayaran yang mungkin sudah masuk tidak terpotong dua kali.
+      if (cause instanceof ApiError && cause.status !== 409) {
+        setPending((current) =>
+          current ? { ...current, key: createIdempotencyKey() } : current,
+        );
+      }
       setError(toUiError(cause));
     } finally {
       setBusy(false);
