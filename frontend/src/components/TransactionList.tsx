@@ -47,7 +47,7 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
                 ?"Transfer antar pengguna"
               : isIncoming
                 ? "Transfer masuk"
-                : transaction.email)}
+                : "Transfer keluar")}
         </span>
         <small className="transaction-mobile-date">
           {formattedDate} · {formattedTime} WIB

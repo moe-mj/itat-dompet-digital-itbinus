@@ -47,7 +47,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
   } catch {
     throw new Error(
-      `Tidak dapat terhubung ke server (${API_BASE_URL}). Periksa koneksi dan VITE_API_BASE_URL.`,
+            "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.",
     );
   }
 

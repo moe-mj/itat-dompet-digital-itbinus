@@ -146,7 +146,9 @@ export function OverviewPage({
             {timeGreeting()}, {firstName}
           </h1>
           <p className="muted">
-            Cek saldo, kirim uang, atau lihat pembayaran terakhirmu.
+            {isAdmin
+              ? "Pantau top up dan transaksi seluruh pengguna."
+              : "Cek saldo, kirim uang, atau lihat pembayaran terakhirmu."}
           </p>
         </div>
         <div className="welcome-actions">

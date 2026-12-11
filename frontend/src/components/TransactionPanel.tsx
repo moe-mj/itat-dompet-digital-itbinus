@@ -37,7 +37,7 @@ export function TransactionPanel({
           <p>
             {expanded
               ? "Cari pembayaran atau transfer yang ingin kamu cek."
-              : "Pembayaran dan transfer terbaru dari dompetmu."}
+              : "Pembayaran, transfer, dan top up terbaru."}
           </p>
         </div>
         {onViewAll && (
