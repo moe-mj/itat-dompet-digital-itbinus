@@ -242,11 +242,11 @@ export async function getWallet(): Promise<{ balance: number }> {
 }
 
 export async function getTransactions(): Promise<ApiTransaction[]> {
-  return parseTransactions(await request<unknown>("/transaction/me"));
+  return parseTransactions(await request<unknown>("/transaction/me?pageSize=100"));
 }
 
 export async function adminTransactions(): Promise<ApiTransaction[]> {
-  return parseTransactions(await request<unknown>("/admin/transactions"));
+  return parseTransactions(await request<unknown>("/admin/transactions?pageSize=100"));
 }
 
 export async function lookupUser(
