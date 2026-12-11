@@ -210,7 +210,7 @@ export function PaymentDialog({
                 type="email"
                 autoComplete="email"
                 autoFocus
-                placeholder="nama@binus.ac.id"
+                placeholder="nama@gmail.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
