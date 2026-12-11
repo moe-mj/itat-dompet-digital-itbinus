@@ -23,6 +23,8 @@ backend/              REST API (.NET 8)
   Migrations/         Migration EF Core
 frontend/             Aplikasi React
 tests/Backend.Tests/  Test otomatis kasus khusus
+docs/
+  TESTING.md          Checklist dan hasil tes manual
 DompetDigital.sln     Solution (backend + test)
 ```
 
@@ -30,33 +32,37 @@ DompetDigital.sln     Solution (backend + test)
 
 - .NET SDK 8.0
 - Node.js 20.19+ atau 22.12+ dan npm
-- PostgreSQL 14+ (lokal) **atau** project Supabase
+- PostgreSQL 14+ di laptop, **hanya untuk menjalankan test** (`dotnet test`).
+  Aplikasi sendiri memakai database Supabase (lihat bagian 1).
 
 ## 1. Menjalankan backend
 
-1. Salin file konfigurasi contoh:
+1. Siapkan file konfigurasi `backend/appsettings.Development.json`.
+   File ini berisi password database dan kunci JWT, jadi **sengaja tidak ada di GitHub**.
 
-   ```bash
-   cd backend
-   cp appsettings.DevelopmentExample.json appsettings.Development.json
-   ```
+   - **Dari ZIP pengumpulan:** file sudah tersedia dan terhubung ke database Supabase. Langsung ke langkah 2.
+   - **Dari clone GitHub:** buat dari file contoh, lalu isi sendiri:
 
-2. Isi `appsettings.Development.json` (file ini **tidak di-commit**, dikirim lewat ZIP):
+     ```bash
+     cd backend
+     cp appsettings.DevelopmentExample.json appsettings.Development.json
+     ```
 
-   ```json
-   "ConnectionStrings": {
-     "DefaultConnection": "Host=localhost;Port=5432;Database=dompet_dev;Username=postgres;Password=postgres"
-   },
-   "Jwt": {
-     "Key": "isi-dengan-string-acak-minimal-32-karakter",
-     "Issuer": "DompetDigitalKampus",
-     "Audience": "DompetDigitalKampusClient"
-   }
-   ```
+     ```json
+     "ConnectionStrings": {
+       "DefaultConnection": "Host=localhost;Port=5432;Database=dompet_dev;Username=postgres;Password=postgres"
+     },
+     "Jwt": {
+       "Key": "isi-dengan-string-acak-minimal-32-karakter",
+       "Issuer": "DompetDigitalKampus",
+       "Audience": "DompetDigitalKampusClient"
+     }
+     ```
 
-   Untuk Supabase, pakai connection string dari *Project Settings → Database*.
+     Contoh di atas memakai PostgreSQL lokal. Untuk Supabase, ganti `DefaultConnection`
+     dengan connection string dari *Supabase → Project Settings → Database*.
 
-3. Jalankan:
+2. Jalankan:
 
    ```bash
    dotnet dev-certs https --trust   # sekali saja
@@ -143,5 +149,5 @@ token dari `POST /api/v1/auth/login`. Semua endpoint diawali `/api/v1`.
 ## Dokumen pendukung
 
 - Dokumen arsitektur (PDF): dikumpulkan terpisah
-- Rencana kerja: GitHub Projects (link di dokumen)
+- Rencana kerja: GitHub Projects [(link)](https://github.com/users/Patriciaas/projects/2)
 - Video demo: link di dokumen
