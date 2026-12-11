@@ -58,11 +58,11 @@ export function OverviewPage({
   const recent = transactions.slice(0, 4);
 
   const incoming = transactions
-    .filter((item) => item.kind !== "transfer_out")
+    .filter((item) => item.status !== "failed" && item.kind !== "transfer_out")
     .reduce((total, item) => total + item.amount, 0);
 
   const spent = transactions
-    .filter((item) => item.kind === "transfer_out")
+    .filter((item) => item.status !== "failed" && item.kind === "transfer_out")
     .reduce((total, item) => total + item.amount, 0);
 
   const dailyFlow = useMemo<DayFlow[]>(() => {
@@ -93,6 +93,7 @@ export function OverviewPage({
     }
 
     for (const tx of transactions) {
+      if (tx.status === "failed") continue;
       const key = localDateKey(new Date(tx.createdAt));
       const target = byKey.get(key);
       if (!target) continue;
