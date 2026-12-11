@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 export function TransactionRow({ transaction }: { transaction: Transaction }) {
   const isIncoming = transaction.kind !== "transfer_out";
   const isTopup = transaction.kind === "topup";
+  const isFailed = transaction.status === "failed";
   const date = new Date(transaction.createdAt);
 
   const formattedDate = new Intl.DateTimeFormat("id-ID", {
@@ -54,8 +55,8 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
       </div>
 
       <div className="transaction-amount">
-        <strong className={isIncoming ? "amount-positive" : "amount-outgoing"}>
-          {isIncoming ? "+" : "−"}
+        <strong className={isFailed ? "amount-failed" : isIncoming ? "amount-positive" : "amount-outgoing"}>
+          {isFailed ? "" : isIncoming ? "+" : "−"}
           {formatRupiah(transaction.amount)}
         </strong>
         <span className={`transaction-status ${transaction.status}`}>

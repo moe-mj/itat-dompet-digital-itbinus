@@ -555,6 +555,10 @@
     @apply text-[#c2410c];
   }
 
+  .transaction-amount .amount-failed {
+    @apply text-muted line-through;
+  }
+
   .transaction-status {
     @apply inline-flex items-center gap-1.5 rounded-full bg-emerald-soft px-2.5 py-0.5 text-[12px] font-semibold text-emerald-ink;
   }
