@@ -505,6 +505,10 @@
     @apply bg-[#fff7ed] text-[#c2410c];
   }
 
+  .transaction-type-icon.neutral {
+    @apply bg-[#f1f5f9] text-muted;
+  }
+
   .transaction-person,
   .transaction-date,
   .transaction-amount {
@@ -557,6 +561,11 @@
 
   .transaction-amount .amount-failed {
     @apply text-muted line-through;
+  }
+
+  
+  .transaction-amount .amount-neutral {
+    @apply text-ink;
   }
 
   .transaction-status {

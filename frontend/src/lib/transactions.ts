@@ -13,8 +13,8 @@ export function filterTransactions(
     const matchesKind =
       filter === "all" ||
       (filter === "in"
-        ? item.kind !== "transfer_out"
-        : item.kind === "transfer_out");
+        ? item.kind !== "transfer_out" && item.kind !== "transfer"
+        : item.kind === "transfer_out" || item.kind === "transfer");
     return matchesText && matchesKind;
   });
 }

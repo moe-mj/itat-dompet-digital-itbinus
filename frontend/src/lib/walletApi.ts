@@ -12,7 +12,7 @@ export type LoginResult = {
 
 export type ApiTransaction = {
   id: string;
-  kind: "transfer_in" | "transfer_out" | "topup";
+  kind: "transfer_in" | "transfer_out" | "topup" | "transfer";
   amount: number;
   name: string;
   email: string;
@@ -151,7 +151,7 @@ function parseTransactions(value: unknown): ApiTransaction[] {
         typeof item.direction === "string" ? item.direction.toLowerCase() : "";
       if (direction === "credit") kind = "transfer_in";
       else if (direction === "debit") kind = "transfer_out";
-      else if (typeof item.toName === "string") kind = "transfer_out";
+      else if (typeof item.toName === "string") kind = "transfer";
       else {
         throw new Error("Jenis transaksi dari server tidak dikenali.");
       }
@@ -177,8 +177,10 @@ function parseTransactions(value: unknown): ApiTransaction[] {
       kind,
       amount: item.amount,
       name:
-        typeof item.name === "string"
-          ? item.name
+        typeof item.fromName === "string" && typeof item.toName === "string"
+          ? `${item.fromName} → ${item.toName}`
+          : typeof item.name === "string"
+            ? item.name
           : typeof item.counterpartyName === "string"
             ? item.counterpartyName
             : typeof item.toName === "string"

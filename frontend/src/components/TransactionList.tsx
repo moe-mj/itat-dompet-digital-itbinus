@@ -6,6 +6,7 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
   const isIncoming = transaction.kind !== "transfer_out";
   const isTopup = transaction.kind === "topup";
   const isFailed = transaction.status === "failed";
+  const isTransfer = transaction.kind === "transfer";
   const date = new Date(transaction.createdAt);
 
   const formattedDate = new Intl.DateTimeFormat("id-ID", {
@@ -24,11 +25,13 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
   return (
     <div className="transaction-row">
       <div
-        className={`transaction-type-icon ${isIncoming ? "incoming" : "outgoing"}`}
+        className={`transaction-type-icon ${isTransfer ? "neutral" : isIncoming ? "incoming" : "outgoing"}`}
         aria-hidden="true"
       >
         {isTopup ? (
           <Icon name="plus" size={16} />
+        ) : isTransfer ? (
+          <Icon name="arrows" size={16} />
         ) : (
           <Icon name={isIncoming ? "arrowDown" : "arrowUp"} size={16} />
         )}
@@ -40,6 +43,8 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
           {transaction.note ||
             (isTopup
               ? "Pengisian saldo"
+              : isTransfer
+                ?"Transfer antar pengguna"
               : isIncoming
                 ? "Transfer masuk"
                 : transaction.email)}
@@ -55,8 +60,8 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
       </div>
 
       <div className="transaction-amount">
-        <strong className={isFailed ? "amount-failed" : isIncoming ? "amount-positive" : "amount-outgoing"}>
-          {isFailed ? "" : isIncoming ? "+" : "−"}
+        <strong className={isFailed ? "amount-failed" : isTransfer ? "amount-neutral" : isIncoming ? "amount-positive" : "amount-outgoing"}>
+          {isFailed || isTransfer ? "" : isIncoming ? "+" : "−"}
           {formatRupiah(transaction.amount)}
         </strong>
         <span className={`transaction-status ${transaction.status}`}>
