@@ -109,7 +109,7 @@ export function AppShell({
               title="Ganti peran pratinjau demo"
             >
               <span className="demo-dot" aria-hidden="true" />
-              <span>Demo · {isAdmin ? "Admin" : "Mahasiswa"}</span>
+              <span>Demo · {isAdmin ? "Admin" : "Pengguna"}</span>
               <Icon name="arrows" size={13} />
             </button>
           )}
@@ -185,7 +185,7 @@ export function AppShell({
                   <div className="account-menu-head">
                     <strong>{user.name}</strong>
                     <span>{user.email}</span>
-                    <small>{isAdmin ? "Administrator" : "Mahasiswa"}</small>
+                    <small>{isAdmin ? "Administrator" : "Pengguna"}</small>
                   </div>
                   {isDemo && (
                     <button

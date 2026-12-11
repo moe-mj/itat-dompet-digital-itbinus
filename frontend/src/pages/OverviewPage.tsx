@@ -222,7 +222,7 @@ export function OverviewPage({
               </button>
             </div>
             <span className="balance-role-label">
-              {isAdmin ? "Administrator" : "Mahasiswa"}
+              {isAdmin ? "Administrator" : "Pengguna"}
             </span>
           </div>
         </section>
