@@ -27,7 +27,7 @@ export function UsersPage({
   }, [allUsers, query]);
 
   const merchantCount = allUsers.filter(
-    (item) => item.role.toUpperCase() === "MERCHANT",
+    (item) => item.role.toUpperCase() === "ADMIN",
   ).length;
   const studentCount = allUsers.filter(
     (item) => item.role.toUpperCase() === "USER",
@@ -58,11 +58,11 @@ export function UsersPage({
           <strong className="metric-value">{allUsers.length}</strong>
         </div>
         <div className="metric-item">
-          <span className="metric-label">Mahasiswa</span>
+          <span className="metric-label">Pengguna</span>
           <strong className="metric-value">{studentCount}</strong>
         </div>
         <div className="metric-item">
-          <span className="metric-label">Merchant</span>
+          <span className="metric-label">Admin</span>
           <strong className="metric-value">{merchantCount}</strong>
         </div>
       </div>
@@ -163,5 +163,5 @@ function labelRole(role: string) {
   const normalized = role.toUpperCase();
   if (normalized === "ADMIN") return "Admin";
   if (normalized === "MERCHANT") return "Merchant";
-  return "Mahasiswa";
+  return "Pengguna";
 }

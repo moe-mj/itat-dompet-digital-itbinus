@@ -1,6 +1,6 @@
 export type AppPage = "overview" | "activity" | "users";
 export type PaymentKind = "transfer" | "topup";
-export type TransactionKind = "transfer_in" | "transfer_out" | "topup";
+export type TransactionKind = "transfer_in" | "transfer_out" | "topup" | "transfer";
 export type TransactionStatus = "completed" | "pending" | "failed";
 
 export type WalletUser = {

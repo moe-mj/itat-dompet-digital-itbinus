@@ -90,12 +90,12 @@ export function LoginPage({
 
           <form className="login-form" onSubmit={submit}>
             <div className="form-field">
-              <label htmlFor="login-email">Email Kampus</label>
+              <label htmlFor="login-email">Email</label>
               <input
                 id="login-email"
                 type="email"
                 autoComplete="username"
-                placeholder="nama@binus.ac.id"
+                placeholder="nama@gmail.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Backend.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/v1/wallet")]
 public class WalletController(WalletService service) : ControllerBase
 {

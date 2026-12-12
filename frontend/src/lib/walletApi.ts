@@ -12,7 +12,7 @@ export type LoginResult = {
 
 export type ApiTransaction = {
   id: string;
-  kind: "transfer_in" | "transfer_out" | "topup";
+  kind: "transfer_in" | "transfer_out" | "topup" | "transfer";
   amount: number;
   name: string;
   email: string;
@@ -47,7 +47,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
   } catch {
     throw new Error(
-      `Tidak dapat terhubung ke server (${API_BASE_URL}). Periksa koneksi dan VITE_API_BASE_URL.`,
+            "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.",
     );
   }
 
@@ -151,7 +151,7 @@ function parseTransactions(value: unknown): ApiTransaction[] {
         typeof item.direction === "string" ? item.direction.toLowerCase() : "";
       if (direction === "credit") kind = "transfer_in";
       else if (direction === "debit") kind = "transfer_out";
-      else if (typeof item.toName === "string") kind = "transfer_out";
+      else if (typeof item.toName === "string") kind = "transfer";
       else {
         throw new Error("Jenis transaksi dari server tidak dikenali.");
       }
@@ -177,8 +177,10 @@ function parseTransactions(value: unknown): ApiTransaction[] {
       kind,
       amount: item.amount,
       name:
-        typeof item.name === "string"
-          ? item.name
+        typeof item.fromName === "string" && typeof item.toName === "string"
+          ? `${item.fromName} → ${item.toName}`
+          : typeof item.name === "string"
+            ? item.name
           : typeof item.counterpartyName === "string"
             ? item.counterpartyName
             : typeof item.toName === "string"
@@ -240,11 +242,11 @@ export async function getWallet(): Promise<{ balance: number }> {
 }
 
 export async function getTransactions(): Promise<ApiTransaction[]> {
-  return parseTransactions(await request<unknown>("/transaction/me"));
+  return parseTransactions(await request<unknown>("/transaction/me?pageSize=100"));
 }
 
 export async function adminTransactions(): Promise<ApiTransaction[]> {
-  return parseTransactions(await request<unknown>("/admin/transactions"));
+  return parseTransactions(await request<unknown>("/admin/transactions?pageSize=100"));
 }
 
 export async function lookupUser(

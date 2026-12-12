@@ -58,11 +58,11 @@ export function OverviewPage({
   const recent = transactions.slice(0, 4);
 
   const incoming = transactions
-    .filter((item) => item.kind !== "transfer_out")
+    .filter((item) => item.status !== "failed" && item.kind !== "transfer_out" && item.kind!== "transfer")
     .reduce((total, item) => total + item.amount, 0);
 
   const spent = transactions
-    .filter((item) => item.kind === "transfer_out")
+    .filter((item) => item.status !== "failed" && (item.kind === "transfer_out" || item.kind === "transfer"))
     .reduce((total, item) => total + item.amount, 0);
 
   const dailyFlow = useMemo<DayFlow[]>(() => {
@@ -93,10 +93,11 @@ export function OverviewPage({
     }
 
     for (const tx of transactions) {
+      if (tx.status === "failed") continue;
       const key = localDateKey(new Date(tx.createdAt));
       const target = byKey.get(key);
       if (!target) continue;
-      if (tx.kind === "transfer_out") target.outgoing += tx.amount;
+      if (tx.kind === "transfer_out"|| tx.kind === "transfer") target.outgoing += tx.amount;
       else target.incoming += tx.amount;
     }
 
@@ -145,7 +146,9 @@ export function OverviewPage({
             {timeGreeting()}, {firstName}
           </h1>
           <p className="muted">
-            Cek saldo, kirim uang, atau lihat pembayaran terakhirmu.
+            {isAdmin
+              ? "Pantau top up dan transaksi seluruh pengguna."
+              : "Cek saldo, kirim uang, atau lihat pembayaran terakhirmu."}
           </p>
         </div>
         <div className="welcome-actions">
@@ -221,7 +224,7 @@ export function OverviewPage({
               </button>
             </div>
             <span className="balance-role-label">
-              {isAdmin ? "Administrator" : "Mahasiswa"}
+              {isAdmin ? "Administrator" : "Pengguna"}
             </span>
           </div>
         </section>
@@ -265,18 +268,20 @@ export function OverviewPage({
           <div className="cashflow-metrics">
             <div className="metric-item">
               <span className="metric-label">
-                {activeDay ? "Masuk" : "Total Dana Masuk"}
+                {isAdmin ? "Top up" : activeDay ? "Masuk" : "Total Dana Masuk"}
               </span>
               <strong className="metric-value incoming">
-                +{formatRupiah(activeDay ? activeDay.incoming : incoming)}
+                {isAdmin ? "" : "+"}
+                {formatRupiah(activeDay ? activeDay.incoming : incoming)}
               </strong>
             </div>
             <div className="metric-item">
               <span className="metric-label">
-                {activeDay ? "Keluar" : "Total Dana Keluar"}
+                {isAdmin ? "Transfer pengguna" : activeDay ? "Keluar" : "Total Dana Keluar"}
               </span>
-              <strong className="metric-value outgoing">
-                −{formatRupiah(activeDay ? activeDay.outgoing : spent)}
+              <strong className={isAdmin ? "metric-value" : "metric-value outgoing"}>
+                {isAdmin ? "" : "−"}
+                {formatRupiah(activeDay ? activeDay.outgoing : spent)}
               </strong>
             </div>
           </div>
