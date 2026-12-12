@@ -149,5 +149,5 @@ token dari `POST /api/v1/auth/login`. Semua endpoint diawali `/api/v1`.
 ## Dokumen pendukung
 
 - Dokumen arsitektur (PDF): dikumpulkan terpisah
-- Rencana kerja: GitHub Projects [(link)](https://github.com/users/Patriciaas/projects/2)
-- Video demo: link di dokumen
+- Rencana kerja: GitHub Projects [(link di dokumen)](https://github.com/users/Patriciaas/projects/2)
+- Video demo: [link di dokumen](https://drive.google.com/file/d/16x91vocOqRx7_28UK5ghulWORNYmaMQC/view?usp=sharing)
